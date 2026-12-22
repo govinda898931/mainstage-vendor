@@ -1,0 +1,27 @@
+/* Every colour, font, radius and shadow lives here. Change this block to restyle the app. */
+:root {
+  --font: 'Gilroy', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --brand: #ff5200;
+  --brand-soft: #ffede3;
+  --go: #1ba672;
+  --go-btn: #0d8457;
+  --go-deep: #116649;
+  --go-soft: #dffbef;
+  --go-pale: #cfe5dc;
+  --ink: #02060c;
+  --ink2: #55585e;
+  --ink3: #6c6f76;
+  --line: #e4e4ea;
+  --page: #f0f0f5;
+  --card: #fff;
+  --cream: #f4ede1;
+  --amber: #9a5b00;
+  --amber-soft: #fff1d6;
+  --red: #b3261e;
+  --red-soft: #fde8e6;
+  --plum: #6f2edd;
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 24px;
+  --shadow: 0 2px 10px rgb(2 6 12 / .1);
+}
