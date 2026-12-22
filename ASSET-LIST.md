@@ -2,11 +2,11 @@
 
 Every view works today without these. A missing picture shows a coloured icon.
 
-**Already in every project (nothing to do):** the logo files, `home-banner`, `club-cover`, `encore-night` (music), `dance-battle`, `hackathon` (tech), `comedy-open-mic`, `food-carnival`, `unplugged-sundowner`, `vendor-sound`, `vendor-decor`, `vendor-print`, `vendor-food`, `crew-biryani`, `supply`, and all 7 event photos in part A and all 6 vendor squares in part B.
+**Already in every project (nothing to do):** the logo files, `home-banner`, `club-cover`, `encore-night` (music), `dance-battle`, `hackathon` (tech), `comedy-open-mic`, `food-carnival`, `unplugged-sundowner`, `vendor-sound`, `vendor-decor`, `vendor-print`, `vendor-food`, `crew-biryani`, `supply`, and all 7 event photos in part A all 6 vendor squares in part B, and 7 second photos in part C (music, dance, tech, comedy, drama, sports, food).
 
 **How to add one:** save it as JPG with the exact name below, then put it in `src/core/images` of each of the five view projects. It appears by itself. Please make photos at most 1200 px wide and squares 400 px, about 200 KB or less, because each picture is packed inside the page.
 
-**Priority:** A and B are done. C (12 second photos) only adds variety.
+**Status:** the image set is final (22 December 2026). The other five part C photos are optional. Without them, those events use the part A photo, so nothing shows a gap.
 
 | File name | Size | Shown on |
 |---|---|---|
