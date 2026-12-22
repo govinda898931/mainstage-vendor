@@ -24,7 +24,7 @@ export interface Flag { id: string; ev: string; gate: string; at: string; why: s
 export interface Expense { id: string; ev: string; label: string; line: string; amount: number; via: string; bill: boolean; by: string; at: string }
 export interface Student { id: string; name: string; college: string; year: string; branch: string }
 export interface Release { id: string; ev: string; amount: number; why: string; at: string; status: 'open' | 'approved' | 'declined' }
-export interface World { colleges: College[]; clubs: Club[]; events: Ev[]; sponsors: Sponsor[]; deals: Deal[]; vendors: Vendor[]; quotes: Quote[]; bookings: Booking[]; rfqs: Rfq[]; briefs: Brief[]; stalls: Stall[]; reviews: Review[]; disputes: Dispute[]; checks: Check[]; flags: Flag[]; expenses: Expense[]; students: Student[]; releases: Release[]; audit: Msg[]; fees: { club: number; vendor: number } }
+export interface World { colleges: College[]; clubs: Club[]; events: Ev[]; sponsors: Sponsor[]; deals: Deal[]; vendors: Vendor[]; quotes: Quote[]; bookings: Booking[]; rfqs: Rfq[]; briefs: Brief[]; stalls: Stall[]; reviews: Review[]; disputes: Dispute[]; checks: Check[]; flags: Flag[]; expenses: Expense[]; students: Student[]; releases: Release[]; audit: Msg[]; fees: { club: number; vendor: number; ticket: number } }
 
 let seed = 20261222
 const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
@@ -103,7 +103,7 @@ const ago = (n: number) => plus(TODAY, -n)
 
 export function build(): World {
   seed = 77001; used = new Set([...HERO, ...colleges.map(c => c.adviser.slice(4))])
-  const w: World = { colleges, clubs: [], events: [], sponsors: [], deals: [], vendors: [], quotes: [], bookings: [], rfqs: [], briefs: [], stalls: [], reviews: [], disputes: [], checks: [], flags: [], expenses: [], students: [], releases: [], audit: [], fees: { club: 100, vendor: 800 } }
+  const w: World = { colleges, clubs: [], events: [], sponsors: [], deals: [], vendors: [], quotes: [], bookings: [], rfqs: [], briefs: [], stalls: [], reviews: [], disputes: [], checks: [], flags: [], expenses: [], students: [], releases: [], audit: [], fees: { club: 100, vendor: 800, ticket: 375 } }
   let n = 1000; const id = (p: string) => `${p}-${++n}`
   // students
   w.students.push({ id: 'st1', name: 'Asha Nair', college: 'c1', year: 'Second', branch: 'Electronics' })
@@ -185,7 +185,7 @@ export function build(): World {
     if (e.stallFee) some(w.vendors.filter(v => v.cat === 'Food stalls'), past ? int(1, 4) : 2).forEach((v, i) => { if (e.id !== 'encore') w.stalls.push({ id: id('ST'), ev: e.id, vendor: v.id, sells: pick(['Chaat and snacks', 'Momos and rolls', 'Dosa and idli', 'Chai and bun maska', 'Kulfi and shakes']), fee: e.stallFee, status: past ? 'paid' : i ? 'applied' : 'accepted', at: plus(e.iso < TODAY ? e.iso : TODAY, -int(5, 11)) }) })
   })
   ;[['Chaat Junction', 'Live chaat', 'paid', '2026-12-18'], ['Momo Cart', 'Veg and paneer momos', 'paid', '2026-12-20'], ['Kulfi Corner', 'Kulfi and shakes', 'applied', '2026-12-21']].forEach(([v, s, st, at]) => w.stalls.push({ id: id('ST'), ev: 'encore', vendor: vBy(v).id, sells: s, fee: 5000, status: st as Stall['status'], at }))
-  w.deals.forEach(d => { if (d.paid) income[d.ev] = (income[d.ev] ?? 0) + d.price * .99 }); w.stalls.forEach(s => { if (s.status === 'paid') income[s.ev] = (income[s.ev] ?? 0) + s.fee * .99 }); w.events.forEach(e => { if (e.price) income[e.id] = (income[e.id] ?? 0) + e.passes * e.price })
+  w.deals.forEach(d => { if (d.paid) income[d.ev] = (income[d.ev] ?? 0) + d.price * .99 }); w.stalls.forEach(s => { if (s.status === 'paid') income[s.ev] = (income[s.ev] ?? 0) + s.fee * .99 }); w.events.forEach(e => { if (e.price) income[e.id] = (income[e.id] ?? 0) + e.passes * e.price * .9625 })
   const book = (e: Ev, q: Quote, status: Booking['status'], by: string[], made?: string) => { const v = w.vendors.find(x => x.id === q.vendor)!, c = w.clubs.find(x => x.id === e.club)!, day = made ?? plus(e.iso < TODAY ? e.iso : TODAY, -int(4, 10)), done = status === 'completed'
     const b: Booking = { id: id('BK'), ev: e.id, vendor: v.id, title: q.title, cat: q.cat, amount: q.price, adv: q.adv, status, approvals: by, slot: `${pick(['9:00', '10:30', '11:00', '12:00'])} am`.replace('12:00 am', '12:00 pm'), made: day, bill: done && rnd() < .93 ? 'INV-' + int(2000, 9999) : undefined, msgs: [{ by: c.members[1].name, at: day, text: `Hi, can you do ${q.title.toLowerCase()} for ${e.title} at ${e.venue}?` }, { by: v.owner, at: day, text: 'Yes, that works. Please share the gate for unloading.' }] }
     w.bookings.push(b); return b }

@@ -63,12 +63,12 @@ export function Sheet({ title, close, children }: { title: string; close: () => 
   useEffect(() => { const f = (e: KeyboardEvent) => e.key === 'Escape' && close(); addEventListener('keydown', f); return () => removeEventListener('keydown', f) })
   return <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.target === e.currentTarget && close()}><div><div className="row btw"><h2>{title}</h2><button className="ic" aria-label="Close" onClick={close}><I.X /></button></div>{children}</div></div>
 }
-export interface Field { k: string; label: string; type?: 'text' | 'num' | 'area' | 'date' | 'select'; opts?: string[]; hint?: string; optional?: boolean; ph?: string; min?: number | string; max?: number }
+export interface Field { k: string; label: string; type?: 'text' | 'num' | 'area' | 'date' | 'select'; opts?: string[]; hint?: string; optional?: boolean; ph?: string; min?: number | string; max?: number; dec?: boolean }
 export type Vals = Record<string, string>
 export function Form({ fields, init = {}, submit, on, note }: { fields: Field[]; init?: Vals; submit: string; on: (v: Vals) => void; note?: ReactNode }) {
   const [v, set] = useState<Vals>(() => Object.fromEntries(fields.map(f => [f.k, init[f.k] ?? (f.type === 'select' ? f.opts![0] : '')])))
   const ok = fields.every(f => f.optional || (f.type === 'num' ? +v[f.k] >= (+(f.min ?? 1)) && +v[f.k] <= (f.max ?? 1e9) : v[f.k].trim() && (f.type !== 'date' || !f.min || v[f.k] >= String(f.min))))
-  return <form className="col" onSubmit={e => { e.preventDefault(); if (ok) on(v) }}>{fields.map(f => { const p = { id: 'f-' + f.k, value: v[f.k], placeholder: f.ph, onChange: (e: { target: { value: string } }) => set({ ...v, [f.k]: f.type === 'num' ? e.target.value.replace(/\D/g, '') : e.target.value }) }
+  return <form className="col" onSubmit={e => { e.preventDefault(); if (ok) on(v) }}>{fields.map(f => { const p = { id: 'f-' + f.k, value: v[f.k], placeholder: f.ph, onChange: (e: { target: { value: string } }) => set({ ...v, [f.k]: f.type === 'num' ? e.target.value.replace(f.dec ? /[^\d.]/g : /\D/g, '') : e.target.value }) }
     return <label className="field" key={f.k}>{f.label}{f.type === 'area' ? <textarea rows={3} {...p} /> : f.type === 'select' ? <select {...p}>{f.opts!.map(o => <option key={o}>{o}</option>)}</select> : <input {...p} type={f.type === 'date' ? 'date' : 'text'} min={f.type === 'date' ? f.min : undefined} inputMode={f.type === 'num' ? 'numeric' : undefined} />}{f.hint && <span className="mut sm" style={{ fontWeight: 500 }}>{f.hint}</span>}</label> })}{note}<button className="btn" disabled={!ok}>{submit}</button></form>
 }
 /** Search, filters, sort and "show more" for any long list. */

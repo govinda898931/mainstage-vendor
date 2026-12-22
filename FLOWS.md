@@ -34,9 +34,9 @@ Publish standing quotations, answer club requests with a quote, accept bookings,
 Check new clubs and vendors, settle disputes, look at odd gate scans, decide early releases, review reported comments, watch late payments and schedule fee changes. Every action goes into a log. Confirming a scan problem lowers the verified number and the report shows the correction. Money already paid as an advance stays paid; only the held part can be refunded.
 
 ## Money rules
-- Clubs pay 1% of sponsor and stall money. Vendors pay 8% of completed jobs. Sponsors and students pay nothing.
+- Clubs pay 1% of sponsor and stall money, and 3.75% of paid ticket sales. The ticket fee includes the payment charge and comes out of the event balance. Vendors pay 8% of completed jobs. Sponsors pay no fee, and students pay only the ticket price. Tickets refunded for a cancelled event carry no fee.
 - Money sits with a licensed payment partner, never with Swiggy Mainstage.
-- A changed fee applies only to new deals and bookings.
+- A changed fee applies only to new deals, bookings and ticket sales.
 
 ## Where Swiggy MCP plugs in (shown, not live)
 Crew meals (Food), event supplies (Instamart) and the date clash check (Scenes). All sit in the club view. On a laptop, the tools behind the order screen are listed beside the phone and labelled as simulated. The app screen itself reads as it would for a user.

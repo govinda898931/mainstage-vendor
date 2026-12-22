@@ -20,12 +20,12 @@ export function money(w: World, evId: string) {
   const e = by(w.events, evId), rows: Line[] = []
   w.deals.filter(d => d.ev === evId && d.paid).forEach(d => rows.push({ id: d.id, at: d.paid!, label: by(w.sponsors, d.sponsor).name + ' sponsorship', inn: d.price, out: 0, fee: fee(d.price, w.fees.club), kind: 'sponsor' }))
   w.stalls.filter(s => s.ev === evId && s.status === 'paid').forEach(s => rows.push({ id: s.id, at: s.at, label: by(w.vendors, s.vendor).name + ' stall fee', inn: s.fee, out: 0, fee: fee(s.fee, w.fees.club), kind: 'stall' }))
-  if (e.price && e.passes) rows.push({ id: 'TK-' + evId, at: e.iso < TODAY ? e.iso : TODAY, label: `${e.passes} tickets at ${inr(e.price)}`, inn: e.passes * e.price, out: 0, fee: 0, kind: 'ticket' })
+  if (e.price && e.passes && e.status !== 'cancelled') rows.push({ id: 'TK-' + evId, at: e.iso < TODAY ? e.iso : TODAY, label: `${e.passes} tickets at ${inr(e.price)}`, inn: e.passes * e.price, out: 0, fee: fee(e.passes * e.price, w.fees.ticket), kind: 'ticket' })
   w.bookings.filter(b => b.ev === evId && ['confirmed', 'delivered', 'completed', 'disputed'].includes(b.status)).forEach(b => rows.push({ id: b.id, at: b.made, label: `${by(w.vendors, b.vendor).name}, ${b.title.toLowerCase()}`, inn: 0, out: b.amount, fee: 0, kind: 'vendor' }))
   w.releases.filter(r => r.ev === evId && r.status === 'approved').forEach(r => rows.push({ id: r.id, at: r.at, label: 'Early release to club', inn: 0, out: r.amount, fee: 0, kind: 'bank' }))
-  const inn = rows.reduce((a, r) => a + r.inn, 0), out = rows.reduce((a, r) => a + r.out, 0), fees = rows.reduce((a, r) => a + r.fee, 0), rest = inn - out - fees, settled = e.status === 'closed'
+  const inn = rows.reduce((a, r) => a + r.inn, 0), out = rows.reduce((a, r) => a + r.out, 0), fees = rows.reduce((a, r) => a + r.fee, 0), ticketFees = rows.filter(r => r.kind === 'ticket').reduce((a, r) => a + r.fee, 0), rest = inn - out - fees, settled = e.status === 'closed'
   if (settled && rest > 0) rows.push({ id: 'BT-' + evId, at: e.iso, label: 'Balance sent to club bank', inn: 0, out: rest, fee: 0, kind: 'bank' })
-  return { rows: rows.sort((a, b) => b.at.localeCompare(a.at)), inn, out, fees, rest, balance: settled ? 0 : rest, settled }
+  return { rows: rows.sort((a, b) => b.at.localeCompare(a.at)), inn, out, fees, ticketFees, clubFees: fees - ticketFees, rest, balance: settled ? 0 : rest, settled }
 }
 export const vendorNet = (w: World, b: Booking) => { const f = fee(b.amount, w.fees.vendor), adv = Math.round(b.amount * b.adv / 100), live = ['confirmed', 'delivered', 'disputed'].includes(b.status); return { fee: f, net: b.amount - f, adv, paid: b.status === 'completed' ? b.amount - f : live ? adv : 0 } }
 export const tryConfirm = (w: World, b: Booking) => { if (b.status === 'accepted' && approved(b) && money(w, b.ev).balance >= b.amount) { b.status = 'confirmed'; return true } return false }

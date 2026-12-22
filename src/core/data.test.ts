@@ -25,4 +25,7 @@ for (const s of w.stalls) has(w.vendors, s.vendor, 'stall')
 for (const d of w.disputes) has(d.kind === 'deal' ? w.deals : w.bookings, d.ref, 'dispute')
 const s = by(w.events, 'sundowner'); assert.equal(entered(s), 110); assert.equal(by(w.events, 'encore').interest, 247); assert.equal(fee(100000, 100), 1000)
 const mine = (id: string) => w.events.filter(e => e.club === by(w.events, 'encore').club).length
+assert.equal(fee(100000, w.fees.ticket), 3750)
+for (const e of w.events) { const m = money(w, e.id), sales = e.price && e.status !== 'cancelled' ? e.price * e.passes : 0; assert.equal(m.ticketFees, fee(sales, 375), 'ticket fee ' + e.id); assert.equal(m.rest, m.inn - m.out - m.clubFees - m.ticketFees) }
+const vinyl = by(w2.events, 'vinyl'); assert.equal(money(w2, 'vinyl').ticketFees, 226); vinyl.status = 'cancelled'; assert.equal(money(w2, 'vinyl').ticketFees, 0, 'refunded tickets carry no fee')
 console.log('Data is consistent.', Object.fromEntries(Object.entries(w).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, (v as unknown[]).length])), 'BassLine jobs', w.bookings.filter(b => b.vendor === 'v1').length, 'Volt deals', w.deals.filter(d => d.sponsor === 's1').length, 'MC events', mine(''), 'live', w.events.filter(e => e.status === 'live').length)
